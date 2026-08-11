@@ -1,0 +1,54 @@
+[project]
+name = "learning-pytest"
+version = "0.1.0"
+description = "Notebook-based course: pytest, ipytest, and test-driven development"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    # notebook environment
+    "jupyterlab>=4.2",
+    "jupytext>=1.16",         # .ipynb <-> .py:percent pairing
+    "jupyterlab-git>=0.50",   # git panel in JupyterLab
+    "nbdime>=4.0",            # notebook-aware diff/merge (git driver)
+
+    # testing
+    "pytest>=8.0",
+    "ipytest>=0.14",          # run pytest from notebook cells
+
+    # used by the notebook's examples
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "loguru>=0.7",
+]
+
+# This repo is an environment, not a distributable package — there is nothing
+# to build or import. `uv sync` installs the dependencies above.
+# Without uv: `pip install jupyterlab jupytext jupyterlab-git nbdime pytest
+# ipytest numpy pandas loguru`
+[tool.uv]
+package = false
+
+
+# --- jupytext ---------------------------------------------------------------
+# Pairs every notebook with a .py percent file of the same name. Edit either;
+# jupytext keeps them in sync. Commit the .py, not the .ipynb — the .py has no
+# output cells and no execution counts, so diffs are readable and merges work.
+
+[tool.jupytext]
+formats = "ipynb,py:percent"
+
+
+# --- pytest -----------------------------------------------------------------
+# Applies to test files under tests/. Notebook runs go through ipytest, which
+# reads this same config once the notebook's working directory is inside the
+# project.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+markers = [
+    "regression(source): reproduces a failure observed in the wild",
+    "open_question(ref): pins current behavior on an undecided design point",
+    "slow: takes more than a second",
+]
